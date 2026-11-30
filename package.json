@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "prepare": "node scripts/install-git-hooks.mjs",
+    "prepare": "node scripts/install-git-hooks.mjs || true",
     "verify": "bun scripts/pre-push.mjs --all",
     "start": "expo start",
     "android": "expo run:android",
