@@ -4,15 +4,20 @@ A TOTP (RFC 6238) two-factor authentication app: Expo Router on iOS, Android and
 
 ## Commands
 
+| Command | Does |
+|---|---|
+| `bun run lint` | Read-only style and lint checks. |
+| `bun run format` | Writes formatting. |
+| `bun run typecheck` | Type checks. |
+| `bun run test` | Tests. |
+| `bun run check` | What CI runs: lint, typecheck and test together, never modifying files. |
+
 ```bash
 bun install
 bun run start          # Expo dev server
 bun run web            # Expo dev server, web
-bun run typecheck      # tsc --noEmit
-bun run lint           # biome check . && expo lint .
 bun run lint:fix       # biome check --write .
-bun run test           # bun test: RFC 6238 vectors, cloud sync, secure-storage migration
-bun run doctor:oxy     # oxy-doctor --ci: duplicate copies, Oxy releases, services' native peers
+bun run doctor:oxy     # oxy-doctor --ci: duplicate copies, Oxy releases, services' native peers (part of check)
 bun run export:web     # expo export --platform web -> dist/
 bun run export:native  # expo export --platform android -> dist-native/
 ```
@@ -48,7 +53,7 @@ Full rationale for each is in [docs/agent-rules.md](docs/agent-rules.md).
 
 ## Testing
 
-- Any change: `bun run typecheck`, `bun run lint`, `bun run test`.
+- Any change: `bun run check` (doctor, typecheck, lint, test).
 - Dependency, CSS or config changes: also `bun run export:native` and `bun run export:web`.
 - Account, scan, sync or storage changes: exercise manually on a device (no accounts, camera denied, invalid QR, no network).
 - Done means CI (`.github/workflows/ci.yml`) is green.

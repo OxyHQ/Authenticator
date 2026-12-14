@@ -1,4 +1,4 @@
-// Biome (`biome.json` at the repo root) formats and lints this app. This config
+// Biome (`biome.jsonc` at the repo root) formats and lints this app. This config
 // keeps ONLY what Biome has no rule for, and `expo lint .` runs it:
 //
 // - `expo/no-env-var-destructuring` and `expo/no-dynamic-env-var`: Metro inlines
@@ -9,7 +9,7 @@
 //   React component, a non-async function, or Expo cannot mount it.
 //
 // Everything else eslint-config-expo enforced either has a Biome equivalent
-// (configured in `biome.json`) or is covered by `tsc`.
+// (configured in `biome.jsonc`) or is covered by `tsc`.
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const tsParser = require('@typescript-eslint/parser');
