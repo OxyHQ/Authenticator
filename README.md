@@ -59,11 +59,12 @@ A secure, open-source Two-Factor Authentication (2FA) app built with React Nativ
    bun run lint        # Biome check + minimal Expo ESLint (expo lint .)
    bun run format      # Biome format --write
    bun run test        # TOTP generator against the RFC 6238 vectors
+   bun run check       # what CI runs: oxy-doctor, typecheck, lint, test
    bun run export:web  # production web bundle -> dist/
    bun run export:native  # Metro + Hermes bundle -> dist-native/
    ```
 
-   All five run in CI on every pull request. `export:native` is not a duplicate
+   CI runs `check` and both exports on every pull request. `export:native` is not a duplicate
    of `export:web`: the native bundle compiles `global.css` through a different
    CSS pipeline and then through Hermes, so it catches failures the web build
    cannot see. It needs no Android or Xcode toolchain.
@@ -124,7 +125,7 @@ than being restated here. The preset supplies the iOS deployment target, the
 Android SDK and release-minification defaults, and the Metro, Babel,
 Tailwind and TypeScript bases. `metro.config.js` and `babel.config.js` are
 each a single line that delegates to it. Formatting and linting are Biome
-(`biome.json`); `eslint.config.js` is a minimal config that keeps only the
+(`biome.jsonc`); `eslint.config.js` is a minimal config that keeps only the
 Expo env-var rules Biome has no equivalent for.
 
 ### Key Configuration Options:
@@ -239,7 +240,7 @@ A: Currently, accounts can be synced to Oxy cloud. Local export features may be 
 #### Build Issues
 - **Dependencies**: Run `bun install` to ensure all dependencies are installed
 - **Cache**: Clear Expo cache with `bunx expo start --clear`
-- **Bun version**: Match the version CI pins in `.github/workflows/ci.yml`
+- **Bun version**: Match `packageManager` in `package.json` (CI reads it from there)
 
 ### Getting Help
 

@@ -28,7 +28,6 @@ permissions:
   contents: read
 
 env:
-  BUN_VERSION: '1.4.3'
   NODE_VERSION: '22.17.0'
 
 jobs:
@@ -77,7 +76,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version-file: package.json
 
       # The Expo CLI runs on Node, so the version it runs on is pinned rather
       # than inherited from whatever the runner image ships this month.
@@ -92,32 +91,23 @@ jobs:
       - name: Install exact dependency graph
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # One copy of every package one version can serve and of every package
-      # that must be single (@oxy.so/*, react, expo, ...), Oxy releases inside
-      # their upgrade window, and the native peers @oxy.so/services requires,
-      # declared here so `expo install` pins them to this app's Expo SDK.
-      - name: Oxy dependency health (oxy-doctor)
-        run: bun run doctor:oxy
-
-      - name: Typecheck
-        run: bun run typecheck
-
-      # Biome owns formatting and linting. `biome ci` is the read-only form of
-      # `biome check`: it fails on unformatted files instead of rewriting them.
-      - name: Biome
-        run: bunx biome ci .
-
-      # The minimal ESLint config keeps only the Expo env-var rules Biome has no
-      # equivalent for. `expo lint .`, not bare `expo lint`: the bare form only
-      # lints app/, components/ and src/, and every EXPO_PUBLIC_* read lives in
-      # lib/config.ts.
-      - name: Expo lint
-        run: bunx expo lint .
-
-      # The TOTP generator is the whole point of this app, and its suite pins it
-      # against the RFC 6238 vectors rather than against itself.
-      - name: Test
-        run: bun run test
+      # `bun run check` is the gate, the same command a person runs locally
+      # (oxy docs/engineering/standards.md), in this order:
+      # - `doctor:oxy`: one copy of every package one version can serve and of
+      #   every package that must be single (@oxy.so/*, react, expo, ...), Oxy
+      #   releases inside their upgrade window, and the native peers
+      #   @oxy.so/services requires, declared here so `expo install` pins them
+      #   to this app's Expo SDK.
+      # - `typecheck`.
+      # - `lint`: Biome (read-only, fails on unformatted files instead of
+      #   rewriting them), then the minimal ESLint that keeps only the Expo
+      #   env-var rules Biome has no equivalent for. `expo lint .`, not bare
+      #   `expo lint`: the bare form only lints app/, components/ and src/, and
+      #   every EXPO_PUBLIC_* read lives in lib/config.ts.
+      # - `test`: the TOTP generator is the whole point of this app, and its
+      #   suite pins it against the RFC 6238 vectors rather than against itself.
+      - name: Check (doctor, typecheck, lint, test)
+        run: bun run check
 
       - name: Build web bundle
         run: bun run export:web
@@ -187,7 +177,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version-file: package.json
 
       # Deliberately a plain install rather than `--frozen-lockfile`. The frozen
       # flag only fails when a range resolves to nothing at all, so it passes
